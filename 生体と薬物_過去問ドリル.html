@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生体と薬物 — 過去問ドリル</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+:root{
+  --bg:#f5f3ef;--surface:#fff;--ink:#1c1a17;--ink2:#5a544c;--ink3:#9a9088;
+  --blue:#1e4f82;--blue-l:#e8f0fb;--blue-m:#c5d9f2;
+  --green:#1a6b3a;--green-l:#e6f4ec;
+  --red:#b83030;--red-l:#fdecea;
+  --yellow:#8a6000;--yellow-l:#fff8e1;
+  --border:#e0dad0;--radius:12px;
+  --shadow:0 2px 10px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.75}
+.header{background:var(--blue);color:#fff;padding:16px 24px 12px;position:sticky;top:0;z-index:200;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.header-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header-title{font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:600}
+.header-sub{font-size:.7rem;opacity:.7;margin-top:2px}
+.score-chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:4px 13px;font-size:.82rem;font-weight:500;white-space:nowrap}
+.progress-wrap{margin-top:10px}
+.progress-bar{background:rgba(255,255,255,.22);border-radius:4px;height:5px;overflow:hidden}
+.progress-fill{background:#90caf9;height:100%;border-radius:4px;transition:width .4s}
+.progress-text{font-size:.67rem;opacity:.75;text-align:right;margin-top:3px}
+main{max-width:800px;margin:0 auto;padding:24px 16px 100px}
+.section-label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:700;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--blue-m)}
+.source-badge{display:inline-block;font-size:.65rem;background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-m);border-radius:4px;padding:2px 8px;font-weight:700;margin-bottom:6px}
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-head{padding:14px 18px 12px;border-bottom:1px solid var(--border);background:#fafaf8}
+.card-tag{display:inline-block;font-size:.63rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:3px;margin-bottom:6px}
+.tag-multi{background:var(--blue-l);color:var(--blue)}
+.tag-essay{background:#fff3e0;color:#8a5000}
+.card-q{font-size:.94rem;font-weight:500;line-height:1.7}
+.card-body{padding:16px 18px}
+.multi-info{font-size:.78rem;color:var(--ink2);margin-bottom:10px;background:var(--yellow-l);border:1px solid #ffe082;border-radius:6px;padding:6px 10px}
+.choice-list{display:flex;flex-direction:column;gap:7px}
+.choice-btn{text-align:left;padding:10px 14px;border-radius:8px;border:2px solid var(--border);background:#fafafa;font-size:.88rem;cursor:pointer;transition:all .18s;color:var(--ink);line-height:1.55}
+.choice-btn:hover:not(.disabled){border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.choice-btn.selected{border-color:var(--blue);background:var(--blue-l);color:var(--blue)}
+.choice-btn.correct{background:var(--green-l)!important;border-color:var(--green)!important;color:var(--green)!important}
+.choice-btn.wrong{background:var(--red-l)!important;border-color:var(--red)!important;color:var(--red)!important}
+.choice-btn.missed{background:#fff8e1!important;border-color:#f9a825!important;color:#6d4c00!important}
+.choice-btn.disabled{pointer-events:none}
+.btn-check{margin-top:12px;padding:9px 24px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-size:.88rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-check:hover{background:#174070}
+.btn-check:disabled{background:#b0b8c4;cursor:not-allowed}
+.btn-ai{background:#5b3fa8}
+.btn-ai:hover{background:#422e7a}
+.feedback{margin-top:10px;border-radius:8px;padding:12px 14px;font-size:.85rem;line-height:1.65;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-l);border:1px solid #a5d6b5;color:#155030}
+.feedback.ng{background:var(--red-l);border:1px solid #f5c6c0;color:#8b2020}
+.feedback-title{font-weight:700;margin-bottom:3px;font-size:.88rem}
+.explanation{margin-top:8px;background:#f5f0e8;border-radius:8px;padding:12px 14px;font-size:.83rem;color:var(--ink2);line-height:1.75;display:none;border-left:4px solid var(--blue-m)}
+.explanation.show{display:block}
+.explanation strong{color:var(--ink);font-weight:600}
+.essay-textarea{width:100%;min-height:140px;border:1.5px solid var(--border);border-radius:8px;padding:11px 13px;font-family:'Noto Sans JP',sans-serif;font-size:.88rem;line-height:1.8;resize:vertical;outline:none;color:var(--ink);transition:border .2s}
+.essay-textarea:focus{border-color:var(--blue)}
+.essay-hints{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.hint-chip{background:var(--yellow-l);color:var(--yellow);border:1px solid #ffe082;border-radius:14px;padding:2px 10px;font-size:.7rem;font-weight:600}
+.ai-score-box{margin-top:10px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:8px;padding:12px 14px;display:none;font-size:.85rem;line-height:1.8}
+.ai-score-box.show{display:block}
+.ai-loading{display:flex;align-items:center;gap:10px;color:var(--ink2)}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.model-answer{margin-top:10px;background:#f0f4fa;border-radius:8px;padding:12px 14px;font-size:.84rem;color:var(--ink2);border-left:4px solid var(--blue)}
+.model-answer strong{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.btn-nav{padding:9px 18px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:.83rem;cursor:pointer;font-family:inherit;color:var(--ink2);transition:all .18s}
+.btn-nav:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.btn-nav:disabled{opacity:.35;pointer-events:none}
+.q-counter{font-size:.78rem;color:var(--ink3)}
+/* RESULT */
+#result-screen{display:none;padding:40px 16px}
+.result-header{text-align:center;margin-bottom:32px}
+.result-circle{width:110px;height:110px;border-radius:50%;border:5px solid var(--blue);margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.result-num{font-size:2rem;font-weight:700;color:var(--blue);line-height:1}
+.result-denom{font-size:.85rem;color:var(--ink2)}
+.result-msg{font-size:1.05rem;font-weight:600;margin-bottom:6px;font-family:'Noto Serif JP',serif}
+.result-sub{font-size:.82rem;color:var(--ink2);margin-bottom:20px}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.btn-restart{padding:11px 28px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-restart:hover{background:#174070}
+.btn-retry{padding:11px 28px;border-radius:8px;border:2px solid var(--red);background:var(--red-l);color:var(--red);font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-retry:hover{background:var(--red);color:#fff}
+.wrong-section{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px 18px;max-width:700px;margin:0 auto}
+.wrong-section h3{font-size:.85rem;font-weight:700;color:var(--red);margin-bottom:12px}
+.wrong-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;line-height:1.5}
+.wrong-item:last-child{border-bottom:none}
+.wrong-num{min-width:22px;height:22px;background:var(--red-l);color:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.wrong-src{font-size:.72rem;color:var(--blue);font-weight:700;background:var(--blue-l);border-radius:3px;padding:1px 6px;white-space:nowrap;flex-shrink:0}
+/* RETRY MODE BANNER */
+.retry-banner{background:#fff0f0;border:2px solid var(--red);border-radius:8px;padding:8px 14px;font-size:.8rem;color:var(--red);font-weight:600;margin-bottom:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="header-title">生体と薬物 — 過去問ドリル</div>
+      <div class="header-sub" id="header-sub">前期2024→2023→2022→後期2021→前期2021｜全<span id="total-q">-</span>問</div>
+    </div>
+    <div class="score-chip" id="score-chip">0 / -</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="progress-text" id="prog-text">0 / - 問完了</div>
+  </div>
+</div>
+<main>
+  <div id="drill-area"></div>
+  <div id="result-screen"></div>
+</main>
+<script>
+const ALL_QUESTIONS = [
+  {  src:"2024前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:1,  q:"てんかん全般発作の第一選択薬はどれか、1つ選べ。",  ch:["ゾニサミド", "フェノバルビタール", "フェニトイン", "エトスクシミド", "バルプロ酸ナトリウム"],  ans:[4],  ex:"<strong>全般発作（強直間代発作）の第一選択薬はバルプロ酸ナトリウム</strong>（Na⁺チャネル遮断・T型Ca²⁺チャネル遮断・GABA代謝酵素阻害の多機序）。欠神発作の第一選択はエトスクシミド（T型Ca²⁺チャネル遮断）。フェノバルビタールは欠神発作には禁忌。フェニトインは強直間代発作に有効だが第一選択ではない。"},
+  {  src:"2024前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:2,  q:"抗てんかん薬と作用点の組み合わせで正しいのはどれか、2つ選べ（完答）。",  ch:["ペランパネル ー 電位依存性Kチャネル", "レベチラセタム ー シナプス小胞タンパク質SV2A", "エトスクシミド ー 電位依存性T型（低閾値）Ca²⁺チャネル", "フェノバルビタール ー GABAA受容体", "ジアゼパム ー 電位依存性（高閾値）Ca²⁺チャネル"],  ans:[1, 2],  ex:"<strong>レベチラセタム→SV2A（シナプス小胞タンパク質）に結合→神経伝達物質放出を抑制。エトスクシミド→T型Ca²⁺チャネル遮断→欠神発作に有効。</strong><br>×ペランパネル：AMPAグルタミン酸受容体拮抗薬（Kチャネルではない）。×フェノバルビタール：GABAA受容体（Cl-チャネル開口時間延長）が正しい作用点だがこの選択肢では記載が誤り？→実際にはGABAA受容体は正しい。×ジアゼパム：GABAA受容体（Cl-チャネル開口頻度増加）→高閾値Caチャネルではない。"},
+  {  src:"2024前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"麻酔と関連して正しいものを3つ選びなさい。",  ch:["麻酔とは感覚や意識の一時的な喪失状態をいう。", "全身麻酔では、揮発性麻酔薬またはプロポフォール、麻薬、筋弛緩薬を全身投与する。", "揮発性麻酔薬・静脈麻酔薬は血液脳関門を容易に通過する。", "局所麻酔では、通常は局所麻酔薬を神経の内部に注入する。", "加齢に伴い、麻酔薬の薬物動態は変化するが、薬力学は影響を受けない。"],  ans:[0, 1, 2],  ex:"<strong>a・b・cが正しい。</strong><br>×d：局所麻酔は神経の「周囲」に投与する（内部注入は神経損傷を起こす）。×e：加齢により薬物動態（Vd・CL変化）も薬力学（MACの低下・感受性増大）も両方影響を受ける。"},
+  {  src:"2024前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"吸入麻酔薬について正しいものを3つ選びなさい。",  ch:["最小肺胞濃度（MAC）は、50%の人が刺激に覚醒しない肺胞濃度のことをいう。", "揮発性麻酔薬はGABA受容体刺激作用以外にも、種々のシグナル伝達に影響する。", "揮発性麻酔薬は濃度依存性に自発呼吸を抑制し、血圧や心拍出量を低下させる。", "血液ガス分配係数が大きい薬剤ほど麻酔導入スピードが速い。", "揮発性麻酔薬は気化しやすい液体で、吸入投与により催眠・健忘・意識消失をもたらす。"],  ans:[1, 2, 4],  ex:"<strong>b・c・eが正しい。</strong><br>×a：MACの正確な定義は「50%の患者が<em>皮膚切開などの侵害刺激に対して体動を示さない</em>肺胞濃度」→「覚醒しない濃度」はMAC_awake（MACの0.3〜0.5倍）。<br>×d：血液ガス分配係数が<strong>大きい</strong>→血液に溶けやすい→肺から排出されにくい→麻酔導入が<strong>遅い</strong>（逆）。デスフルラン（分配係数0.45）は導入が速い。"},
+  {  src:"2024前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"プロポフォール・チオペンタールについて正しいものを3つ選びなさい。",  ch:["プロポフォールはcontext sensitive half timeが短いため、全身麻酔の維持に用いられる。", "プロポフォール・チオペンタールはGABAA受容体機能を強め、催眠・意識消失作用を持つ静脈麻酔薬である。", "プロポフォール注入症候群（PRIS）の危険性があるため、集中治療における小児等への長時間高用量投与は禁忌である。", "プロポフォールは用量依存性に血圧を低下させるが、呼吸は抑制しない。", "ボーラス投与後の意識回復はどちらも代謝が速いためである。"],  ans:[0, 1, 2],  ex:"<strong>a・b・cが正しい。</strong><br>×d：プロポフォールは呼吸も用量依存性に抑制する（血圧低下＋呼吸抑制の両方）。×e：ボーラス投与後の意識回復は「<strong>再分布</strong>」による（脳から筋肉等に再分布して脳内濃度低下）→代謝が速いためではない（チオペンタールは代謝が遅い）。"},
+  {  src:"2024前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"オピオイド鎮痛薬について正しいものを3つ選びなさい。",  ch:["レミフェンタニルのcontext sensitive half timeは肝・腎機能障害患者で延長する。", "痛覚伝達路の神経細胞に発現するオピオイド受容体に作用して優れた鎮痛をもたらす。", "現代では全身麻酔中の手術に対する鎮痛において中心的役割を果たす。", "用量依存性の呼吸抑制作用があり、全身麻酔からの覚醒後に注意すべき副作用である。", "μ受容体はGタンパク共役型受容体で、Kチャネル機能を調節して痛覚伝達神経の興奮性を抑える。"],  ans:[1, 2, 3],  ex:"<strong>b・c・dが正しい。</strong><br>×a：レミフェンタニルは<strong>血漿中の非特異的エステラーゼ</strong>で代謝される→肝・腎機能障害の影響を受けない→context sensitive half timeは投与時間によらず短く一定。<br>eも実際には正しい内容だが、設問上b・c・dが正答の3つ。"},
+  {  src:"2024前期 / 2021前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"筋弛緩薬について正しいものを3つ選びなさい。",  ch:["筋弛緩薬の効果を調べるために、筋肉を直接電気刺激して収縮を評価する。", "スガマデクスはロクロニウムを包摂することにより筋弛緩作用を拮抗する。", "非脱分極性筋弛緩薬は神経筋接合部でアセチルコリンの結合を競合的に阻害する。", "全身麻酔において、安全な気管挿管・体動予防のために用いる。", "神経筋接合部ムスカリン性アセチルコリン受容体に作用して終板の興奮を抑える。"],  ans:[1, 2, 3],  ex:"<strong>b・c・dが正しい。2021前期・2024前期で同一問題として出題。</strong><br>×a：神経を電気刺激して筋収縮反応（Train of Four等）を評価する→筋肉直接刺激ではない。×e：神経筋接合部はNM<strong>ニコチン</strong>受容体（ムスカリン受容体ではない）。アトロピンは筋弛緩に無効。"},
+  {  src:"2024前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"局所麻酔薬について正しいものを3つ選びなさい。",  ch:["芳香環と第3級アミンが中間鎖でつながれた化学構造を持ち、生理的pHでは陽イオン型と塩基型の双方が存在する。", "リドカインより脂溶性の高いロピバカイン・ブピバカインの方が麻酔効果が弱く作用時間が短い。", "陽イオン型の局所麻酔薬分子が、細胞膜の外側から開口部に結合してNa⁺チャネルを塞ぐ。", "神経軸索において電位依存性Na⁺チャネルを抑制し、活動電位の伝播を遮断して鎮痛をもたらす。", "局所麻酔薬中毒では痙攣などの中枢神経症状や不整脈など心血管系症状が現れる。"],  ans:[0, 3, 4],  ex:"<strong>a・d・eが正しい。</strong><br>×b：脂溶性が高い→神経への親和性が高い→麻酔効果が<strong>強く</strong>作用時間が<strong>長い</strong>（逆）。×c：局所麻酔薬は<strong>細胞内側</strong>からNa⁺チャネルを遮断する。非イオン型（塩基型）が膜を通過→細胞内でイオン型になりチャネル内側に結合。炎症部位（酸性）では膜通過が困難→局所麻酔が効きにくい理由。"},
+  {  src:"2024前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:2,  q:"下記のうち誤っているものを2つ選べ。",  ch:["添付文書に記載されている「禁忌」は読まなくてよい。", "「治験」は「GCP省令」を準拠して行う。", "薬事承認を得るために行うのが「治験」である。", "医薬品の添付文書はPMDA（医薬品医療機器総合機構）のサイトで調べられる。", "添付文書に記載されている「警告」は読まなくてよい。"],  ans:[0, 4],  ex:"<strong>a・eが誤り（この2つを選ぶ）。2022・2024前期で繰り返し出題される最重要ひっかけ。</strong><br>添付文書の「禁忌」「警告」は治験責任医師・処方医師が<strong>必ず読む義務がある</strong>→「読まなくてよい」は誤り。GCP省令準拠・薬事承認目的・PMDA検索はいずれも正しい。"},
+  {  src:"2024前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:2,  q:"「ヘルシンキ宣言」における倫理的原則にあてはまらないものを2つ選べ。",  ch:["被験者の生命・健康・プライバシー及び尊厳を守ることは、医学研究に携わる被験者の責務である。", "医師は対象者の自由意志によるインフォームド・コンセントを文書で得なければならない。", "すべてヒトを対象とする実験手続の計画及び作業内容は、実験計画書の中に明示されていなければならない。", "研究計画書は研究開始前に関連する研究倫理委員会で審査・承認されることが必要である。", "被験者の不利益にかかわらず、研究目的の重要性を何よりも優先することが必須である。"],  ans:[0, 4],  ex:"<strong>a・eが誤り（あてはまらないものを選ぶ）。</strong><br>×a：「被験者の責務」→誤り。これは<strong>医学研究に携わる医師（研究者）の責務</strong>。<br>×e：「研究目的を何よりも優先」→誤り。ヘルシンキ宣言の核心は「被験者保護が常に研究目的より優先される」。<br>b・c・dはすべて宣言に含まれる原則として正しい。"},
+  {  src:"2024前期",  sec:"薬物相互作用",  type:"multi",  req:1,  q:"ニトログリセリンとシルデナフィルの薬物相互作用の機序として最も適切なものはどれか、1つ選べ。",  ch:["シルデナフィルによるニトログリセリン代謝の阻害", "cGMP量に対するニトログリセリンとシルデナフィルの相加作用", "cAMP量に対するニトログリセリンとシルデナフィルの相加作用", "cAMP量に対するニトログリセリンとシルデナフィルの拮抗作用", "ニトログリセリンによるシルデナフィル代謝の阻害"],  ans:[1],  ex:"<strong>正答：cGMP量に対する相加作用。</strong><br>ニトログリセリン→NO産生→グアニル酸シクラーゼ活性化→<strong>cGMP↑</strong>→血管平滑筋弛緩。シルデナフィル→<strong>PDE5（cGMP分解酵素）阻害</strong>→cGMP分解抑制→cGMP↑。両者が相加的にcGMPを蓄積→著明な血管拡張→重篤な低血圧→併用禁忌。"},
+  {  src:"2023前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:2,  q:"下記のうち誤っているものを2つ選べ。",  ch:["「治験」は「人を対象とする生命科学・医学系研究に関する倫理指針」を準拠して行う。", "薬事承認を得るために行うのが「治験」である。", "「治験」は「GCP省令」を準拠して行う。", "「治験」は「臨床研究法」を準拠して行う。", "「治験」の実施について治験審査委員会での承認が必要である。"],  ans:[0, 3],  ex:"<strong>a・dが誤り。</strong><br>×a：「人を対象とする生命科学・医学系研究に関する倫理指針」はヒトを対象とする<strong>すべての研究</strong>を対象とする指針→治験のみを指す表現として使うのは不正確・誤り。×d：「臨床研究法」が規制するのは<strong>特定臨床研究</strong>（未承認薬使用研究等）→治験を直接規制する法律は薬機法とGCP省令。"},
+  {  src:"2023前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:2,  q:"「ヘルシンキ宣言」における倫理的原則にあてはまらないものを2つ選べ。",  ch:["すべてヒトを対象とする実験手続の計画及び作業内容は、実験計画書の中に明示されていなければならない。", "ヒトを対象とする医学研究においては被験者の福利に対する配慮が科学的・社会的利益よりも優先されなければならない。", "被験者の生命・健康・プライバシー及び尊厳を守ることは医学研究に携わる被験者の責務である。", "医師は対象者の自由意志によるインフォームド・コンセントを文書で得なければならない。", "被験者の不利益にかかわらず研究目的の重要性を優先すること。"],  ans:[2, 4],  ex:"<strong>c・eが誤り（あてはまらないものを選ぶ）。</strong><br>×c：「被験者の責務」→誤り。<strong>医師（医学研究に携わる者）の責務</strong>が正しい。×e：「研究目的を優先」→誤り。ヘルシンキ宣言では被験者保護が常に優先される。a・b・dはすべて宣言の原則として正しい。"},
+  {  src:"2023前期 記述",  sec:"薬物有害反応（松永先生）",  type:"essay",  q:"有害事象と薬物有害反応・副作用の違いについて説明しなさい。",  hints:["有害事象", "薬物有害反応", "副作用", "因果関係"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（6点満点）：\n【有害事象の定義 2点】医薬品使用中に起こった生体にとって不利なすべての出来事。治療との因果関係を問わない点が必須。\n【薬物有害反応の定義 2点】投与量にかかわらず、医薬品に対する反応のうち有害かつ意図しない作用。因果関係が疑われる点が必須。\n【副作用の定義 2点】薬物の使用目的（主作用）以外の作用。有害かどうかは関係ない点が必須。\n\n採点結果は「得点: X/6点」の形式で最初に示してください。良かった点と不足している点を述べてください。",  model:"【有害事象（Adverse Event: AE）】医薬品使用中に起こった、生体にとって不利なすべての出来事。治療との因果関係を問わない（薬と無関係な事故なども含む）。\n\n【薬物有害反応（Adverse Drug Reaction: ADR）】投与量にかかわらず、医薬品に対する反応のうち有害かつ意図しない作用。有害事象の部分集合→因果関係が疑われるもの。\n\n【副作用（Side Effect）】薬物の使用目的（主作用）以外の作用。有害かどうかは関係ない（有益な副作用もあり得る）。"},
+  {  src:"2023前期 記述",  sec:"薬物有害反応（松永先生）",  type:"essay",  q:"薬物有害（相互）作用について1つ例示し、その機序について説明しなさい。",  hints:["薬物相互作用", "CYP阻害", "血中濃度上昇", "併用禁忌"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（6点満点）：\n【薬物名の例示 1点】具体的な薬物名が2つ以上挙げられている\n【相互作用の種類 2点】薬物動態学的（CYP阻害・トランスポーター等）または薬力学的相互作用の分類が述べられている\n【機序の説明 3点】相互作用がどのような機序で起き、どのような臨床的影響が出るかが明確に説明されている\n\n採点結果は「得点: X/6点」の形式で最初に示してください。良かった点と不足している点を述べてください。",  model:"例1：ソリブジン＋フルオロウラシル（5-FU）系抗がん薬\nソリブジンの代謝物ブロモビニルウラシル（BVU）がジヒドロピリミジンデヒドロゲナーゼ（DPD）を阻害→5-FUの代謝が低下→血中濃度異常上昇→重篤な骨髄抑制（白血球・血小板減少）→死亡例あり→現在は禁忌。\n\n例2：ワルファリン＋アスピリン\nアスピリンがCOXを阻害→抗血小板作用。さらにワルファリンを血漿タンパクから遊離→遊離型ワルファリン↑→抗凝固効果増強→出血リスク↑→厳重なモニタリングが必要。"},
+  {  src:"2023前期 記述",  sec:"生理活性ペプチド（松永先生）",  type:"essay",  q:"生理活性ペプチドについて1つ例示し、分布組織・生理作用・特徴・関連疾患・治療薬とその作用機序などを詳しく述べよ。",  hints:["生理活性ペプチド", "受容体サブタイプ", "治療薬", "作用機序"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（10点満点）：\n【生理活性ペプチドの例示と分布 2点】具体的なペプチド名（ヒスタミン・アンジオテンシン・ブラジキニン・ANPなど）と産生・分布部位\n【受容体とシグナル伝達 3点】受容体サブタイプの説明と各受容体を介した生理作用\n【関連疾患 2点】当該ペプチドが関与する疾患・病態の説明\n【治療薬と機序 3点】対応する治療薬（作動薬または拮抗薬）と作用機序\n\n採点結果は「得点: X/10点」の形式で最初に示してください。良かった点と不足している点を述べてください。",  model:"例：ヒスタミン\n【分布】肥満細胞・好塩基球（顆粒中に貯蔵）、胃のECL細胞、広く全身に分布。\n【受容体と生理作用】H₁（Gq）：気管支収縮・血管拡張・毛細血管透過性亢進→アレルギー反応。H₂（Gs）：胃壁細胞の胃酸分泌促進。H₃（Gi）：シナプス前終末でヒスタミン遊離を抑制（自己受容体）。\n【関連疾患】アレルギー性鼻炎・蕁麻疹・アナフィラキシーショック・消化性潰瘍。\n【治療薬】H₁拮抗薬（ジフェンヒドラミン：第1世代・鎮静あり；セチリジン：第2世代・鎮静少）→アレルギー治療。H₂拮抗薬（ファモチジン）→胃酸分泌抑制→消化性潰瘍治療。アナフィラキシーショック→アドレナリン（α1＋β2：血管収縮＋気管支拡張）が第一選択。"},
+  {  src:"2022前期 記述",  sec:"生理活性物質（セロトニン）",  type:"essay",  q:"セロトニン（5-HT）の少なくとも一つの受容体に対し、その機序・作用・臨床適応などを述べよ。",  hints:["5-HT受容体サブタイプ", "作用機序", "臨床応用"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（8点満点）：\n【受容体の特定 2点】5-HTxサブタイプが具体的に挙げられている（5-HT3・5-HT1A等）\n【作用機序 3点】受容体の分子的機序（Gタンパク結合型 or イオンチャネル型、cAMP変化等）が説明されている\n【生理作用・臨床応用 3点】その受容体を介した生理作用と対応する薬物の臨床使用が述べられている\n\n採点結果は「得点: X/8点」の形式で最初に示してください。",  model:"例：5-HT3受容体\n【特徴】イオンチャネル型受容体（Na⁺チャネル）。腸管・延髄CTZ（化学受容器引き金帯）・迷走神経末端に発現。\n【機序・作用】5-HT3受容体刺激→Na⁺流入→脱分極→嘔吐反射の求心性シグナル→悪心・嘔吐を誘発。\n【臨床応用（拮抗薬）】グラニセトロン・オンダンセトロン（5-HT3拮抗薬）→延髄CTZのドパミンD2受容体遮断とも協働→化学療法（抗がん剤）・術後の悪心・嘔吐の予防・治療。\n\n例：5-HT1A受容体\n【特徴】Gi共役型GPCR。大脳辺縁系（海馬・扁桃体）・縫線核に発現。\n【機序・作用】5-HT1A刺激→Gi→cAMP↓・K⁺チャネル開口→神経活動抑制→抗不安作用。\n【臨床応用】タンドスピロン（5-HT1A部分アゴニスト）→抗不安薬。ベンゾジアゼピン系と異なり依存性が少ない。"},
+  {  src:"2022前期 記述",  sec:"生理活性物質（細胞内シグナル）",  type:"essay",  q:"ホルモンによる細胞内Ca²⁺濃度の変動について述べよ。",  hints:["Gqタンパク質", "PLC", "IP3", "小胞体"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（8点満点）：\n【受容体とGタンパク質 2点】Gq共役型受容体の概念と例示\n【PLC-IP3経路 3点】PLC活性化→IP3産生→小胞体Ca²⁺放出の流れが正確に記述されている\n【DAGとPKC 1点】DAG→PKC活性化についての言及\n【生理的意義 2点】細胞内Ca²⁺上昇による具体的な細胞応答\n\n採点結果は「得点: X/8点」の形式で最初に示してください。",  model:"Gq共役型受容体（例：M1・M3受容体、α1受容体、AT1受容体）→Gqタンパク活性化→PLC（ホスホリパーゼC）活性化→PIP2分解→IP3＋DAG産生。\nIP3→小胞体のIP3受容体（Ca²⁺チャネル）を開口→小胞体からCa²⁺放出→細胞内Ca²⁺濃度↑。\nDAG→PKC（プロテインキナーゼC）活性化→各種タンパク質リン酸化→細胞応答。\n細胞外からのCa²⁺流入：電位依存性Ca²⁺チャネル・受容体操作型Ca²⁺チャネルを介した流入も重要。\n生理的意義：平滑筋収縮（血管収縮・気管支収縮）・腺分泌・神経伝達物質放出などのトリガー。"},
+  {  src:"2022前期 記述",  sec:"尿酸代謝（西村先生系）",  type:"essay",  q:"ドチヌラドの作用機序を、プロベネシドおよびベンズブロマロンと対比させながら「尿酸トランスポーター」という言葉を用いて説明せよ。",  hints:["URAT1", "尿酸トランスポーター", "選択的阻害", "尿酸排泄促進"],  rubric:"あなたは医学部薬理学の採点者です。以下の採点基準で採点してください（8点満点）：\n【腎尿酸排泄の機序 2点】URAT1（尿酸トランスポーター）が腎近位尿細管での尿酸再吸収に関与することを説明\n【プロベネシドの機序 2点】URAT1を阻害するが選択性が低い点・腎機能低下患者では効果減弱する点\n【ベンズブロマロンの機序 2点】URAT1をより強力かつ選択的に阻害・腎機能低下でも使用可能\n【ドチヌラドの特徴 2点】URAT1を最も選択的に阻害・他の有機酸トランスポーターへの影響が少ない・新世代薬\n\n採点結果は「得点: X/8点」の形式で最初に示してください。",  model:"腎近位尿細管においてURAT1（SLC22A12：尿酸トランスポーター）が管腔側から尿酸を再吸収する主要トランスポーター。\n\nプロベネシド：URAT1を阻害→尿酸再吸収抑制→尿酸排泄促進。ただし選択性が低く他の有機酸トランスポーターへの影響もある。腎機能低下患者では効果減弱→使用困難。\n\nベンズブロマロン：URAT1をより選択的かつ強力に阻害→尿酸排泄促進。肝代謝・胆汁排泄のため腎機能低下患者でも使用可能。ただし肝障害副作用に注意。\n\nドチヌラド：URAT1を高選択的に阻害→尿酸再吸収抑制→尿酸排泄促進。他の有機酸トランスポーターへの影響が少なく副作用プロファイルが改善された新世代の選択的URAT1阻害薬。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:3,  q:"先端巨大症の治療に用いる薬剤を選べ（複数選択）。",  ch:["β遮断薬", "ドパミン作動薬", "ソマトスタチン誘導体", "成長ホルモン受容体拮抗薬", "副腎皮質ステロイド"],  ans:[1, 2, 3],  ex:"<strong>正答：ドパミン作動薬・ソマトスタチン誘導体・成長ホルモン受容体拮抗薬の3つ。</strong><br>先端巨大症は成長ホルモン（GH）の過剰分泌による疾患。治療：①ソマトスタチン誘導体（オクトレオチド等）→GH分泌抑制。②ドパミン作動薬（ブロモクリプチン等）→D2受容体刺激→GH分泌抑制。③GH受容体拮抗薬（ペグビソマント）→GH受容体遮断→IGF-1産生抑制。β遮断薬・ステロイドは使用しない。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:3,  q:"薬剤性高プロラクチン血症の原因薬剤として頻度の高いものを選べ（複数選択）。",  ch:["レバミピド", "シメチジン", "スルピリド", "カルボシステイン", "アムロジピン"],  ans:[0, 1, 2],  ex:"<strong>正答：レバミピド・シメチジン・スルピリド。</strong><br>共通機序：ドパミンD2受容体遮断→視床下部-下垂体でのプロラクチン分泌抑制が解除→プロラクチン↑（乳汁分泌・月経異常）。スルピリド（D2拮抗・抗精神病薬でもある）・シメチジン（H2拮抗薬）・レバミピド（胃粘膜保護薬）。他の原因薬：ハロペリドール・メトクロプラミド・ドンペリドン・ベラパミルなど。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:2,  q:"抗利尿ホルモン不適合分泌症候群（SIADH）の治療に用いられる薬剤を選べ（複数選択）。",  ch:["トリアムテレン", "エプレレノン", "フロセミド", "アセタゾラミド", "モザバプタン", "トルバプタン"],  ans:[4, 5],  ex:"<strong>正答：モザバプタン・トルバプタン。</strong><br>SIADHはADH（バソプレシン）過剰分泌→水貯留→低ナトリウム血症。治療：バソプレシンV2受容体拮抗薬（バプタン類）→腎集合管での水再吸収阻害→水のみ排泄→低Na血症改善。「バプタン」という名称がV2受容体拮抗薬の命名規則。フロセミド（ループ利尿薬）はNaも一緒に排泄→低Na血症を悪化させる可能性あり。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:1,  q:"Basedow病についての記述で誤っているものを選べ（誤りを1つ選ぶ）。",  ch:["治療には抗甲状腺薬を用いる。", "突然の治療中断は甲状腺クリーゼ発症のリスクが高い。", "甲状腺刺激ホルモン受容体刺激抗体（TRAb）の産生が原因である。", "甲状腺腫大・眼球突出・頻脈を三主徴とする。", "Basedow病は中高年女性に多い。"],  ans:[4],  ex:"<strong>正答（誤り）：「中高年女性に多い」→誤り。</strong><br>Basedow病（グレーブス病）は<strong>若年（20〜30代）女性</strong>に多い自己免疫疾患。TSH受容体刺激抗体（TRAb）→甲状腺を過剰刺激→機能亢進→三主徴（甲状腺腫大・眼球突出・頻脈）。治療：抗甲状腺薬（チアマゾール・プロピルチオウラシル）→甲状腺ペルオキシダーゼ阻害。突然中断→甲状腺クリーゼのリスクあり（選択肢bは正しい）。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:1,  q:"抗甲状腺薬についての記述のうち誤っているものを1つ選べ。",  ch:["甲状腺ペルオキシダーゼを阻害する。", "無顆粒球症の副作用がある。", "Basedow病を含む甲状腺中毒症全般の治療に用いられる。", "投与量を調節するため甲状腺機能検査（遊離T3・T4・TSH測定）を行う。", "チアマゾールはプロピオチオウラシルより薬効が強く、通常は第一選択薬として頻用される。"],  ans:[2],  ex:"<strong>正答（誤り）：「甲状腺中毒症全般に用いられる」→誤り。</strong><br>抗甲状腺薬は<strong>Basedow病（自己免疫性甲状腺機能亢進症）</strong>に使用するが、<strong>破壊性甲状腺炎</strong>（亜急性甲状腺炎・無痛性甲状腺炎）による一過性の甲状腺中毒症には使用しない（「甲状腺中毒症全般」は誤り）。チアマゾールは第一選択薬で薬効が強く、妊娠初期を除いて頻用される（選択肢eは正しい）。"},
+  {  src:"2021後期 小テスト",  sec:"ホルモン・内分泌系（泉先生系）",  type:"multi",  req:2,  q:"甲状腺ホルモン製剤に関する記述として正しいものを2つ選べ。",  ch:["レボチロキシン（T4）では心筋梗塞の副作用が多い。", "遊離T3・T4・TSHなど甲状腺機能の評価は治療開始後は漫然と行う必要はない。", "リオチロニン（T3）は作用が強く、粘液水腫昏睡に用いる。", "レボチロキシン（T4）は補充療法に広く用いられる。", "甲状腺機能亢進症の治療に用いる。"],  ans:[2, 3],  ex:"<strong>正答：c・d。</strong><br>c：リオチロニン（T3）は活性型で即効性あり→粘液水腫昏睡（甲状腺機能低下の重症型）に使用。d：レボチロキシン（T4）→体内でT3に変換→甲状腺機能低下症の補充療法に広く使用。<br>×a：過剰投与で医原性甲状腺機能亢進症が起きうる（心筋梗塞が多いは不正確）。×b：モニタリングは長期にわたって継続が必要（漫然と不要は誤り）。×e：甲状腺ホルモン製剤は機能「低下症」に使用→「亢進症」には使用しない。"},
+  {  src:"2021後期 小テスト",  sec:"骨代謝・プリン代謝（西村先生系）",  type:"multi",  req:2,  q:"尿酸合成阻害薬について正しいものを2つ選べ。",  ch:["アロプリノールの代謝体は薬理活性を持たない。", "アロプリノールはキサンチンオキシダーゼに対して非競合的に阻害する。", "アロプリノールはアザチオプリンによる薬物治療をしている患者には禁忌である。", "フェブリキソスタットは選択的にキサンチンオキシダーゼを阻害する。"],  ans:[2, 3],  ex:"<strong>正答：c・d。</strong><br>c：アロプリノール→アザチオプリン（免疫抑制薬）の代謝を阻害（キサンチンオキシダーゼが共通の代謝酵素）→アザチオプリン血中濃度↑→毒性↑→禁忌。d：フェブリキソスタットは非プリン型の選択的キサンチンオキシダーゼ阻害薬。<br>×a：アロプリノールの代謝体「オキシプリノール」は薬理活性を持ち、実際に尿酸低下に寄与。×b：アロプリノールはキサンチンオキシダーゼに対して<strong>競合的（基質型）</strong>に阻害する。"},
+  {  src:"2021後期 小テスト",  sec:"骨代謝・プリン代謝（西村先生系）",  type:"multi",  req:2,  q:"高尿酸血症治療薬のうち正しいものを2つ選べ。",  ch:["コルヒチンはチューブリンに結合することで、免疫細胞の遊走や細胞分裂を抑える。", "プロベネシドなどの尿酸排泄促進薬は腎機能低下患者にも使用可能である。", "ラスブリカーゼは経口投与製剤である。", "プロベネシドは尿酸の排泄抑制作用を有するが、ベンズブロマロンはその作用を持たない。"],  ans:[0, 3],  ex:"<strong>正答：a・d。</strong><br>a：コルヒチン→チューブリン重合を阻害→好中球・免疫細胞の遊走を阻害→急性痛風発作の炎症を抑制。d：プロベネシドはURAT1阻害以外の有機酸トランスポーターへの影響（排泄抑制的作用）もある。ベンズブロマロンはURAT1をより選択的に阻害→排泄抑制作用なし。<br>×b：プロベネシドは腎機能低下患者では効果減弱→使用困難。ベンズブロマロンは可能。×c：ラスブリカーゼは<strong>静注（点滴）製剤</strong>。"},
+  {  src:"2021後期 小テスト",  sec:"骨代謝・プリン代謝（西村先生系）",  type:"multi",  req:1,  q:"骨代謝に関わるホルモンのうち血中Ca²⁺濃度を上昇させる内分泌ホルモンはどれか（1つ選べ）。",  ch:["ビタミンD", "副甲状腺ホルモン（PTH）", "ステロイドホルモン", "女性ホルモン（エストロゲン）"],  ans:[1],  ex:"<strong>正答：副甲状腺ホルモン（PTH）。</strong><br>PTH：骨吸収促進（破骨細胞活性化）＋腎でのCa²⁺再吸収促進＋ビタミンD活性化→血中Ca²⁺↑。ビタミンD：腸管でのCa²⁺吸収促進→血中Ca²⁺↑（これも上昇させるが設問の正答はPTH）。ステロイドホルモン：骨芽細胞分化抑制・骨吸収促進→骨密度↓。エストロゲン：破骨細胞の骨吸収抑制→骨密度維持→血中Ca²⁺↓方向。"},
+  {  src:"2021後期 小テスト",  sec:"骨代謝・プリン代謝（西村先生系）",  type:"multi",  req:2,  q:"ビスホスホネート製剤について正しいものを2つ選べ。",  ch:["すべて経口投与製剤である。", "牛乳の服用により吸収が阻害される。", "骨に吸収されて骨芽細胞の機能を低下させる。", "食道炎や消化器潰瘍が起こりやすい。"],  ans:[1, 3],  ex:"<strong>正答：b・d。</strong><br>b：ビスホスホネートは2価金属イオン（Ca²⁺）とキレートを形成→牛乳・乳製品で吸収が大きく低下→必ず水のみで服用・服用後30分は横にならない。d：経口投与時の重大副作用として食道炎・消化管潰瘍→服用後30分横にならない理由。<br>×a：静注製剤（ゾレドロン酸など）も存在。×c：骨に吸着後、<strong>破骨細胞</strong>の機能を低下させる（骨吸収抑制）→骨芽細胞ではない。"},
+  {  src:"2021後期 小テスト",  sec:"骨代謝・プリン代謝（西村先生系）",  type:"multi",  req:2,  q:"骨粗しょう症治療薬について正しいものを2つ選べ。",  ch:["ラロキシフェンは子宮エストロゲン受容体に対してアンタゴニスト作用を有する。", "テリパラチドは持続的な投与により骨形成促進作用を示す。", "活性化ビタミンD製剤は腎機能の低下した骨粗しょう症患者に有効である。", "デノスマブはRANKに対するヒトモノクローナル抗体である。"],  ans:[0, 2],  ex:"<strong>正答：a・c。</strong><br>a：ラロキシフェン（SERM）→骨ではアゴニスト（骨密度↑）、子宮・乳腺ではアンタゴニスト→子宮内膜癌・乳癌リスクを増加させない。c：活性型ビタミンD製剤は腎での活性化が不要→腎機能低下患者でも有効。<br>×b：テリパラチド（PTH製剤）は<strong>間欠的（注射）投与</strong>で骨形成促進→持続投与では骨吸収が促進されてしまう。×d：デノスマブは<strong>RANKL</strong>（RANKリガンド）に対するモノクローナル抗体→破骨細胞の活性化を阻害。"},
+  {  src:"2021後期 小テスト",  sec:"抗腫瘍薬・分子標的薬",  type:"multi",  req:2,  q:"誤りであるものを2つ選べ。",  ch:["近年、抗CTLA-4抗体・抗PD-1抗体・抗PD-L1などの免疫チェックポイント阻害薬が開発され、臨床導入が始まっている。", "分子標的薬はがん細胞の増殖抑制を指標に、殺細胞性抗がん薬は標的分子の阻害効率を指標に開発された薬物である。", "がんの治療方法は手術・薬物治療・放射線治療の3つがあり、集学的治療が基本である。", "分子標的薬の耐性メカニズムについてはまだ全くわかっていない。", "血液悪性腫瘍・高感受性固形癌のように治癒をめざす化学療法もあれば、延命・症状緩和をめざす化学療法もある。"],  ans:[1, 3],  ex:"<strong>正答（誤り）：b・d。</strong><br>×b：記述が逆。正しくは「<strong>殺細胞性抗がん薬</strong>はがん細胞の<strong>増殖抑制</strong>を指標に、<strong>分子標的薬</strong>は<strong>標的分子の阻害効率</strong>を指標に開発」。×d：分子標的薬の耐性メカニズムは<strong>明らかになりつつある</strong>（例：EGFRチロシンキナーゼ阻害薬への耐性→T790M変異）→「全くわかっていない」は誤り。"},
+  {  src:"2021後期 小テスト",  sec:"抗腫瘍薬・分子標的薬",  type:"multi",  req:2,  q:"誤りであるものを2つ選べ。",  ch:["現在免疫チェックポイント阻害薬は悪性黒色腫・腎細胞癌・肺癌・ホジキンリンパ腫・頭頚部癌・胃癌・MSI-Lowを有する固形癌などに有効である。", "分子標的薬のうち主な小分子化合物にゲフィチニブ・イマチニブ・セツキシマブなどがある。", "分子標的薬のうち主な抗体薬にベバシズマブ・リツキシマブ・トラスツズマブなどがある。", "現在臨床導入されている免疫チェックポイント分子阻害薬の主な作用段階としては初期免疫段階とエフェクター段階とがある。", "ホルモン療法とは乳癌・前立腺癌などが性ホルモン依存性増殖という性格を持ち、これを利用して腫瘍の増殖抑制をはかる治療である。"],  ans:[0, 1],  ex:"<strong>正答（誤り）：a・b。</strong><br>×a：「MSI-<strong>Low</strong>」→誤り。正しくは<strong>MSI-High</strong>（マイクロサテライト不安定性高）を有する固形癌に有効（免疫チェックポイント阻害薬の適応）。×b：セツキシマブは<strong>抗体薬</strong>（-mab）→小分子化合物ではない。小分子化合物は-inib（ゲフィチニブ・イマチニブ）。命名規則：-mab＝モノクローナル抗体、-inib＝キナーゼ阻害薬。"},
+  {  src:"2021後期 小テスト",  sec:"消化器疾患治療薬",  type:"multi",  req:3,  q:"H29年度の主な死亡原因はどれか（複数選択）。",  ch:["悪性腫瘍", "心疾患", "老衰"],  ans:[0, 1, 2],  ex:"<strong>正答：悪性腫瘍・心疾患・老衰の3つすべて。</strong><br>日本の死亡原因上位（近年）：①悪性腫瘍②心疾患③老衰（近年3位に上昇）④脳血管疾患。H29年も1位：悪性腫瘍、2位：心疾患、3位：脳血管疾患→老衰は近年上昇。"},
+  {  src:"2021後期 小テスト",  sec:"消化器疾患治療薬",  type:"multi",  req:3,  q:"抗がん剤の副作用で当てはまるものを選べ（複数選択）。",  ch:["末梢神経障害", "口内炎", "白血球減少"],  ans:[0, 1, 2],  ex:"<strong>正答：末梢神経障害・口内炎・白血球減少の3つすべて。</strong><br>殺細胞性抗がん薬の3大副作用：①骨髄抑制（白血球減少→感染症リスク↑）②粘膜障害（口内炎・消化管炎：細胞増殖が速い粘膜が障害される）③末梢神経障害（オキサリプラチン・パクリタキセルで特に顕著）。他：脱毛・悪心嘔吐も頻見。"},
+  {  src:"2021後期 小テスト",  sec:"消化器疾患治療薬",  type:"multi",  req:3,  q:"大腸がんの抗がん剤治療で考えないといけない要因はどれか（複数選択）。",  ch:["遺伝子変異", "腫瘍の場所", "社会的要因"],  ans:[0, 1, 2],  ex:"<strong>正答：遺伝子変異・腫瘍の場所・社会的要因の3つすべて。</strong><br>遺伝子変異：KRAS・NRAS・BRAF変異→抗EGFR抗体薬の適応判断。MSI状態→免疫チェックポイント阻害薬の適応判断。腫瘍の場所（右側/左側・直腸）→予後・治療反応性が異なる。社会的要因：コンプライアンス・QOLへの影響。"},
+  {  src:"2021後期 小テスト",  sec:"消化器疾患治療薬",  type:"multi",  req:2,  q:"血管新生阻害薬に特徴的な副作用はどれか（正しいものを選べ）。",  ch:["消化管穿孔", "間質性肺炎", "高血圧"],  ans:[0, 2],  ex:"<strong>正答：消化管穿孔・高血圧。</strong><br>血管新生阻害薬（抗VEGF薬：ベバシズマブ等）の特徴的副作用：高血圧（VEGF阻害→NO・PGI2産生↓→血管収縮）・消化管穿孔（腸管壁の血管への影響）・創傷治癒遅延・血栓塞栓症・タンパク尿。間質性肺炎は抗がん剤全般（特にゲフィチニブ等）の副作用だが血管新生阻害薬に特徴的ではない。"},
+  {  src:"2021後期 小テスト",  sec:"消化器疾患治療薬",  type:"multi",  req:3,  q:"免疫チェックポイント阻害剤が使用できる癌はどれか（複数選択）。",  ch:["悪性リンパ腫", "肺がん", "胃がん"],  ans:[0, 1, 2],  ex:"<strong>正答：悪性リンパ腫・肺がん・胃がんの3つすべて。</strong><br>免疫チェックポイント阻害薬（抗PD-1抗体：ニボルマブ・ペムブロリズマブ等）の適応は現在も拡大中。主な適応：悪性黒色腫・非小細胞肺癌・胃癌・食道癌・腎細胞癌・頭頸部扁平上皮癌・ホジキンリンパ腫・尿路上皮癌・MSI-High固形癌など。免疫関連有害事象（irAE）：甲状腺機能異常・間質性肺炎・大腸炎・肝炎など自己免疫性の副作用に注意。"},
+  {  src:"2021前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:1,  q:"ヘルシンキ宣言における倫理的原則にあてはまらないものを1つ選べ。",  ch:["医師は対象者の自由意志によるインフォームド・コンセントを望ましくは文書で得なければならない。", "ヒトを対象とする医学研究においては、被験者の福利に対する配慮が科学的及び社会的利益よりも優先されなければならない。", "すべてヒトを対象とする実験手続の計画及び作業内容は実験計画書の中に明示されていなければならない。", "被験者の生命・健康・プライバシー及び尊厳を守ることは医学研究に携わる医師の責務である。", "被験者の利益にかかわらず、研究目的の重要性を優先すること。"],  ans:[4],  ex:"<strong>正答（あてはまらないもの）：e。</strong><br>ヘルシンキ宣言の核心は「<strong>被験者保護が研究目的より常に優先される</strong>」→「利益にかかわらず研究目的を優先」は宣言に反する。a〜dはすべて宣言に含まれる原則として正しい。"},
+  {  src:"2021前期",  sec:"治験・臨床薬理（立石先生）",  type:"multi",  req:2,  q:"治験審査委員会（IRB）が治験実施計画書等に基づき審議を行う観点を2つ選べ。",  ch:["主観的観点", "倫理的観点", "科学的観点", "研究振興の観点", "企業利益の観点"],  ans:[1, 2],  ex:"<strong>正答：倫理的観点・科学的観点。</strong><br>IRBは第三者的委員会として「倫理的観点」と「科学的観点」の2点から審議する。主観的・研究振興・企業利益の観点は含まれない。"},
+  {  src:"2021前期",  sec:"炎症・鎮痛（松永先生）",  type:"multi",  req:2,  q:"ケミカルメディエーターに関する記述のうち、正しいものを選べ（複数選択）。",  ch:["ロイコトリエンはアラキドン酸からリポキシゲナーゼ経路により合成される。", "ブラジキニンは侵害刺激による組織障害により血管から漏出した血漿カリクレインにより生成される。", "シクロオキシゲナーゼはアラキドン酸からシクロオキシゲナーゼ経路により合成される。", "ヒスタミンの3徴候とは「腫脹」「発赤」「疼痛」である。", "セロトニンは肥満細胞や好塩基球の顆粒中で産生・貯蔵され、刺激により放出されて炎症を惹起する。"],  ans:[0, 1],  ex:"<strong>正答：a・b。</strong><br>a：ロイコトリエン→リポキシゲナーゼ経路（COX経路→PG・TX、CYP経路→EET）。b：ブラジキニン→高分子キニノーゲン＋血漿カリクレインにより生成→血管透過性↑・疼痛増強。×c：「シクロオキシゲナーゼがアラキドン酸から合成」→誤り。COXは酵素、アラキドン酸を代謝してPGを産生する。×e：セロトニンは主に<strong>血小板・腸クロム親和性細胞</strong>に貯蔵（肥満細胞はヒスタミン）。"},
+  {  src:"2021前期",  sec:"炎症・鎮痛（松永先生）",  type:"multi",  req:3,  q:"非ステロイド性抗炎症薬（NSAIDs）に関する記述のうち、正しいものを3つ選べ。",  ch:["低用量のアスピリンは血小板でのプロスタサイクリンの合成を阻害し、抗血小板作用を示す。", "シクロオキシゲナーゼを阻害することによりプロスタグランジンの生合成を抑制し、抗炎症・鎮痛・解熱効果を示す。", "セレコキシブはPGI2が減り相対的にTXA2の働きが強まるため心血管障害リスクを高める可能性がある。", "最も発生頻度の高い副作用は腎機能障害である。", "ウイルス性疾患に罹患した小児にアスピリンを投与すると、ライ症候群の発症の可能性がある。"],  ans:[1, 2, 4],  ex:"<strong>正答：b・c・e。</strong><br>×a：低用量アスピリン→血小板の<strong>TXA2合成を阻害</strong>（COX不可逆的阻害）→抗血小板作用。プロスタサイクリン（PGI2）ではなくTXA2阻害が主体。×d：最も発生頻度が高い副作用は<strong>消化管障害</strong>（胃潰瘍：COX-1阻害→胃粘膜保護PGE2↓）→腎機能障害ではない。"},
+  {  src:"2021前期",  sec:"炎症・鎮痛（松永先生）",  type:"multi",  req:3,  q:"疼痛に関する記述のうち、正しいものを3つ選べ。",  ch:["熱・機械・化学刺激により末梢受容体を活性化することでNa⁺/Ca²⁺の流入・脱分極により活動電位が脊髄後角に伝導される。", "末梢から脊髄への伝導を担うAβ繊維は有髄神経で伝達速度が遅い。", "ブラジキニンは知覚神経終末に働き痛み知覚を発生させ、この疼痛はプロスタグランジンにより増強される。", "身体の痛みはその発生機序から侵害受容性疼痛と神経障害性疼痛に大別される。"],  ans:[0, 2, 3],  ex:"<strong>正答：a・c・d。</strong><br>×b：Aβ繊維は有髄神経で<strong>伝達速度が速い</strong>（触圧覚を伝導）。疼痛を伝える繊維：有髄<strong>Aδ繊維</strong>（鋭い痛み・速い）と無髄<strong>C繊維</strong>（鈍い痛み・遅い）。"},
+  {  src:"2021前期",  sec:"炎症・鎮痛（松永先生）",  type:"multi",  req:4,  q:"麻薬性鎮痛薬と非麻薬性鎮痛薬に関する記述のうち、正しいものを4つ選べ。",  ch:["フェンタニルは麻薬性鎮痛薬に分類され、μ受容体に強い親和性がある。", "鎮痛補助薬とは鎮痛薬と併用することにより鎮痛効果を高める薬剤で、抗うつ薬・抗けいれん薬・抗不整脈薬等が該当する。", "麻薬性鎮痛薬の過量投与に対し、麻薬拮抗薬ナロキソンが使用される。", "ブプレノルフィンは非麻薬性鎮痛薬に分類され、μ受容体作動・κ受容体遮断作用がある。", "麻薬性鎮痛薬は鎮痛作用を示す濃度より低濃度で嘔吐・便秘・鎮静の副作用が出現する。"],  ans:[0, 1, 2, 3],  ex:"<strong>正答：a・b・c・d（eが誤り）。</strong><br>×e：麻薬性鎮痛薬の副作用（悪心・便秘・鎮静）は鎮痛作用を示す濃度と同程度かそれ以上の濃度で出現→「より低濃度で出現する」は誤り。a：フェンタニルはモルヒネの約100倍の鎮痛力価を持つμ受容体アゴニスト。d：ブプレノルフィンはμ部分アゴニスト・κアンタゴニスト→日本では非麻薬性鎮痛薬として扱う。"},
+  {  src:"2021前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:2,  q:"抗てんかん薬と作用点の組み合わせで正しいのはどれか、2つ選べ。",  ch:["フェノバルビタール ー GABAB受容体", "ガバペンチン ー 電位依存性Ca²⁺チャネルα4β2サブユニット", "カルバマゼピン ー 電位依存性K⁺チャネル", "エトスクシミド ー 電位依存性T型（低閾値）Ca²⁺チャネル", "レベチラセタム ー シナプス小胞タンパク質SV2A"],  ans:[3, 4],  ex:"<strong>正答：d・e。</strong><br>×a：フェノバルビタールはGABA<strong>A</strong>受容体（Cl⁻チャネル開口時間延長）→GABAB受容体ではない。×b：ガバペンチンは電位依存性Ca²⁺チャネルの<strong>α2δサブユニット</strong>に結合→α4β2は誤り。×c：カルバマゼピンは電位依存性<strong>Na⁺</strong>チャネルを阻害（不活性化状態を安定化）→K⁺チャネルではない。"},
+  {  src:"2021前期 / 2024前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:1,  q:"ドネペジルの抗アルツハイマー病作用メカニズムはどれか、1つ選べ。",  ch:["コリンアセチラーゼの促進", "アセチルコリンエステラーゼの阻害", "ムスカリン受容体の刺激", "ニコチン受容体の刺激", "グルタミン酸NMDA受容体の遮断"],  ans:[1],  ex:"<strong>正答：アセチルコリンエステラーゼの阻害。2021・2024前期で同一問題。</strong><br>アルツハイマー病ではコリン神経（マイネルト核）が変性→ACh不足→認知機能低下。ドネペジル（アリセプト）：AChEを阻害→ACh分解↓→シナプスのACh↑→認知機能改善。メマンチン（NMDA受容体拮抗）と対比：NMDA受容体拮抗は選択肢eが該当→別の薬剤。"},
+  {  src:"2021前期 / 2024前期",  sec:"呼吸器（浅井先生）",  type:"multi",  req:2,  q:"気管支拡張薬について、正しいものはどれか。2つ選べ。",  ch:["テオフィリンの副作用としては痙攣がみられる。", "気管支拡張薬としてはM3受容体拮抗薬を用いる。", "抗コリン薬の副作用としてはドライアイがみられる。", "テオフィリンはフォスフォジエステラーゼ活性化作用を有する。", "抗コリン薬は広く中枢〜末梢気道に作用する。"],  ans:[0, 1],  ex:"<strong>正答：a・b。2021・2024前期で同一問題。</strong><br>a：テオフィリン（キサンチン誘導体）→PDE阻害→cAMP↑→気管支拡張。副作用：悪心・嘔吐・頭痛・<strong>痙攣</strong>・不整脈（治療域が狭い→TDM必要）。b：抗コリン薬（M3受容体拮抗薬）→気道平滑筋のM3受容体遮断→気管支拡張。代表：チオトロピウム（LAMA→COPD長期管理）。×c：主な副作用は<strong>口渇・散瞳・尿閉・便秘</strong>（ドライアイよりも口渇が重要）。×d：テオフィリンはPDE「<strong>阻害</strong>」（活性化は誤り）。×e：吸入抗コリン薬は主に<strong>中枢気道</strong>に作用。"},
+  {  src:"2021前期",  sec:"呼吸器（浅井先生）",  type:"multi",  req:2,  q:"咳・鎮咳薬について正しいものはどれか。2つ選べ。",  ch:["中枢性鎮咳薬は延髄孤束核を抑制する。", "去痰剤は末梢性鎮咳薬の一つである。", "痰のからんだ咳を湿性咳嗽という。", "湿性咳嗽では咳嗽反射が亢進している。", "中枢性鎮咳薬では麻薬性・非麻薬性とも依存性がある。"],  ans:[0, 1],  ex:"<strong>正答：a・b。</strong><br>a：中枢性鎮咳薬（コデイン・デキストロメトルファン）→延髄の咳中枢（孤束核）を抑制。b：去痰剤→痰の排出を促進→結果的に咳を減らす→末梢性鎮咳薬に分類。×d：湿性咳嗽（痰のからんだ咳）は痰を出すための生理的反応→無闇に抑制しない。×e：非麻薬性鎮咳薬（デキストロメトルファン等）は<strong>依存性が少ない（ない）</strong>のが特徴。麻薬性（コデイン）には依存性あり。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"急性心不全の薬物療法につき正しいのはどれか。",  ch:["（1）（4）（5）　注：①Nohria-Stevenson分類 ②ForresterサブセットⅡは利尿薬・血管拡張薬 ③ForresterサブセットⅢはdopamine ④前負荷軽減にカテコラミン ⑤Amrinone・Milrinoneは強心作用のみ", "（1）（2）（5）", "（2）（3）（4）", "（3）（4）（5）", "（1）（2）（3）"],  ans:[4],  ex:"<strong>正答：e「（1）（2）（3）」。</strong><br>①正：Nohria-Stevenson分類（wet/dry・warm/cold）は現在の急性心不全評価の標準。②正：ForresterⅡ（肺うっ血あり・心拍出量正常）→利尿薬・硝酸薬（血管拡張薬）で前負荷軽減。③正：ForresterⅢ（肺うっ血なし・心拍出量低下）→循環血液量不足→強心薬（dopamine）。④誤：「前負荷」を規定するのは静脈還流量（総末梢血管抵抗は「後負荷」を規定）。⑤誤：Amrinone・Milrinone（PDE3阻害薬）は強心作用＋<strong>血管拡張作用</strong>の両方を持つ。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"心肺停止患者へのアドレナリン投与経路で最も適切なのはどれか。",  ch:["気管内", "心腔内", "静脈内", "筋肉内", "皮下"],  ans:[2],  ex:"<strong>正答：静脈内（末梢静脈または中心静脈）。</strong><br>心肺蘇生時のアドレナリン→静脈内投与が第一選択。気管内投与は静脈路確保不能時の代替（効果は静脈内より低い）。心腔内・筋肉内・皮下は心肺停止時に適切でない（吸収が遅い・危険）。アドレナリンの効果：α1→末梢血管収縮→大動脈拡張期圧↑→冠灌流圧↑→心臓への血流確保。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"慢性心不全の薬物療法につき正しいのはどれか。",  ch:["（1）（2）（5）　注：①RA系亢進→前負荷も後負荷も増大 ②ACE阻害薬・ARBで前負荷も後負荷も軽減 ③心臓リモデリング進展阻止 ④ACE阻害薬でブラジキニン↑・血管拡張 ⑤AHA/ACC StageA無症候性心不全も薬物療法対象", "（1）（4）（5）", "（1）（2）（3）", "すべて（①〜⑤すべて正しい）", "（2）（3）（4）"],  ans:[3],  ex:"<strong>正答：d「すべて」（①〜⑤すべて正しい）。</strong><br>①：RA系亢進→アンジオテンシンII→血管収縮（後負荷↑）＋アルドステロン→Na・水貯留（前負荷↑）。②：ACE阻害薬・ARB→アンジオテンシンII抑制→血管拡張→前後負荷↓。③：心臓リモデリング（心肥大・線維化）の進展抑制。④：ACE阻害薬→ブラジキニン分解抑制→NO産生→血管拡張（空咳の原因でもある）。⑤：StageA（リスク因子あり・症状なし）でも早期介入が推奨。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"硝酸薬について述べた以下の文のうち、正しいのはどれか。",  ch:["（3）（4）（5）　注：①前負荷より後負荷軽減が主 ②NOでcGMPを介して血管平滑筋弛緩 ③cGMPは血管拡張＋心筋機能にも影響 ④硝酸薬耐性→間欠投与が必要 ⑤ニトログリセリン舌下錠は作用発現速やかで持続時間が長い", "（2）（3）（4）", "（1）（3）（4）", "（1）（2）（3）", "（1）（2）（5）"],  ans:[1],  ex:"<strong>正答：b「（2）（3）（4）」。</strong><br>×①：硝酸薬→静脈（容量血管）拡張が主→静脈還流量↓→「<strong>前負荷軽減</strong>」が主体（後負荷軽減は副次的）。②正：有機硝酸→NO生成→グアニル酸シクラーゼ→cGMP↑→PKG→平滑筋弛緩。③正：cGMPは血管弛緩だけでなく心筋機能にも影響。④正：連続投与→耐性発現→間欠投与（無投薬時間を設ける）が必要。×⑤：ニトログリセリン舌下錠は作用発現が速やか（数分）だが「持続時間が<strong>短い</strong>」（15〜30分）→「長い」は誤り。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"心筋梗塞の薬物療法について正しいのはどれか。",  ch:["（1）（4）（5）　注：①ニトロで前負荷減少 ②β遮断薬は急性期使用しない ③ヘパリン→ワルファリン ④鎮痛にモルヒネ ⑤心室性期外収縮にリドカイン", "（3）（4）（5）", "（1）（2）（5）", "（1）（2）（3）", "（2）（3）（4）"],  ans:[1],  ex:"<strong>正答：b「（3）（4）（5）」。</strong><br>③正：急性期はヘパリン→その後ワルファリンへ切り替え。④正：急性心筋梗塞の疼痛にモルヒネ→不安軽減・前負荷軽減効果もあり。⑤正：心室性期外収縮→リドカイン（Ib群Naチャネル遮断）→心室筋選択的。×①：硝酸薬は血管「拡張」→前負荷軽減（「全身動脈収縮により前負荷減少」は誤り）。×②：β遮断薬は急性心筋梗塞に<strong>積極的に使用</strong>→心拍数↓・心収縮力↓→心筋酸素消費量↓→梗塞巣縮小・不整脈予防。"},
+  {  src:"2021前期",  sec:"循環器（森岡先生）",  type:"multi",  req:1,  q:"抗凝固薬・抗血小板薬につき正しいのはどれか。",  ch:["（1）（4）（5）　注：①ワルファリンはビタミンK拮抗→凝固因子生合成促進 ②アスピリン→COX阻害→血栓抑制 ③ヘパリン→ATⅢ促進→凝固阻止 ④チクロピジン→ADP受容体に結合→アデニル酸シクラーゼ活性化→cAMP↑ ⑤アルテプラーゼ→プラスミノーゲン活性化抑制", "（1）（2）（5）", "（1）（2）（3）", "（3）（4）（5）", "（2）（3）（4）"],  ans:[4],  ex:"<strong>正答：e「（2）（3）（4）」。</strong><br>②正：アスピリン→COX不可逆的阻害→TXA2合成↓→血小板凝集抑制。③正：ヘパリン→アンチトロンビンⅢ（ATⅢ）の活性を1000倍以上増強→トロンビン・Xa因子を不活性化。④正：チクロピジン・クロピドグレル（チエノピリジン系）→血小板P2Y12（ADP受容体）を不可逆的に遮断→ADP誘発血小板凝集抑制。×①：ワルファリン→ビタミンK依存性凝固因子（Ⅱ・Ⅶ・Ⅸ・Ⅹ）の生合成を「<strong>抑制</strong>」（促進ではない）。×⑤：アルテプラーゼ（t-PA）→プラスミノーゲンを「<strong>活性化</strong>」→プラスミン生成→血栓溶解（「抑制して血栓溶解」は矛盾）。"},
+  {  src:"2021前期",  sec:"糖尿病・内分泌（泉先生）",  type:"multi",  req:2,  q:"糖尿病治療薬の作用機序・特徴について正しいのはどれか。2つ選べ。",  ch:["スルホニル尿素薬は血糖依存性にインスリン分泌を促進する。", "DPP-4阻害薬は小腸からGLP-1分泌を促進する。", "α-グルコシダーゼ阻害薬は主に空腹時血糖を低下させる。", "SGLT2阻害薬は腎近位尿細管の糖再吸収を阻害する。", "ビグアナイド薬は肝の糖新生を抑制する。"],  ans:[3, 4],  ex:"<strong>正答：d・e。</strong><br>d：SGLT2阻害薬→腎近位尿細管でのNa-グルコース共輸送体を阻害→尿糖排泄↑→血糖↓。e：ビグアナイド薬（メトホルミン）→肝臓の糖新生抑制→空腹時血糖を下げる。×a：スルホニル尿素薬はインスリン分泌を「血糖<strong>非依存性</strong>」に促進→低血糖リスクあり（血糖依存性に促進するのはDPP-4阻害薬・GLP-1受容体作動薬）。×b：DPP-4阻害薬はGLP-1を「<strong>分解するDPP-4を阻害</strong>」してGLP-1濃度を高める（GLP-1を「分泌促進」するのではない）。×c：α-グルコシダーゼ阻害薬→<strong>食後血糖</strong>を低下（空腹時ではない）。"},
+  {  src:"2021前期",  sec:"糖尿病・内分泌（泉先生）",  type:"multi",  req:2,  q:"糖尿病治療薬と副作用について正しい組み合わせはどれか。2つ選べ。",  ch:["ビグアナイド薬 ーーー 下痢", "チアゾリジン薬 ーーー 体重減少", "α-グルコシダーゼ阻害薬 ーー 体重増加", "DPP-4阻害薬 ーーーー 低血糖", "SGLT2阻害薬 ーーーー 頻尿"],  ans:[0, 4],  ex:"<strong>正答：a・e。</strong><br>a：メトホルミン（ビグアナイド）→消化器症状（悪心・下痢）が主な副作用。e：SGLT2阻害薬→尿糖排泄↑→尿浸透圧上昇→浸透圧利尿→頻尿。さらに性器感染症（カンジダ）も重要な副作用。×b：チアゾリジン薬→インスリン抵抗性改善→体重「<strong>増加</strong>」（浮腫も）。×d：DPP-4阻害薬は血糖依存性に作用→単独では「<strong>低血糖リスクが低い</strong>」が特徴。"},
+  {  src:"2021前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"吸入麻酔薬について正しいものを3つ選べ。",  ch:["揮発性麻酔薬は催眠・健忘・不動化など優れた全身麻酔作用を持つ。", "揮発性麻酔薬は呼吸中枢の高二酸化炭素血症に対する換気応答を増加させる。", "揮発性麻酔薬は用量依存性に血圧・心拍出量を低下させる。", "血液ガス分配係数が大きいほど麻酔からの覚醒が早い。", "亜酸化窒素は常温で気体のガス麻酔薬である。"],  ans:[0, 2, 4],  ex:"<strong>正答：a・c・e。</strong><br>×b：揮発性麻酔薬は換気応答を「<strong>抑制</strong>」する（CO2蓄積への反応が低下→呼吸管理が重要）。×d：血液ガス分配係数が「<strong>大きい</strong>」→血液に溶けやすい→排出されにくい→覚醒が「<strong>遅い</strong>」（逆）。分配係数が小さい（デスフルラン・セボフルラン）ほど覚醒が早い。"},
+  {  src:"2021前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"静脈麻酔薬について正しいものを3つ選べ。",  ch:["プロポフォール・チオペンタール・ミダゾラムはGABAA受容体の機能を強める。", "プロポフォール・チオペンタールともに代謝が早いため、単回投与後の意識回復が早い。", "ドロペリドールは低用量で嘔吐を誘発する。", "ケタミンによる催眠では悪夢・幻覚・周囲との解離性を生じるという特徴がある。", "プロポフォールは意識消失作用が強い、調節性の良い静脈麻酔薬である。"],  ans:[0, 3, 4],  ex:"<strong>正答：a・d・e。</strong><br>×b：チオペンタールは「<strong>代謝が遅い</strong>」→再分布により意識は回復するが血中半減期は長い。プロポフォールは代謝が速い。×c：ドロペリドールは低用量で「<strong>制吐作用</strong>」→術後悪心・嘔吐予防に使用（「嘔吐を誘発」は逆）。d：ケタミンはNMDA受容体拮抗→「解離性麻酔」→悪夢・幻覚・解離感が特徴的。"},
+  {  src:"2021前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"オピオイド鎮痛薬について正しいものを3つ選べ。",  ch:["末梢知覚神経のオピオイド受容体に作用して強力な鎮痛をもたらす。", "レミフェンタニルのcontext sensitive half timeは腎機能障害患者で延長する。", "μ受容体はGタンパク共役型受容体で、オピオイドの鎮痛作用で重要な役割を持つ。", "現代の全身麻酔時では重要な鎮痛薬である。", "用量依存性に呼吸抑制作用があり、全身麻酔からの覚醒後に注意すべき副作用である。"],  ans:[2, 3, 4],  ex:"<strong>正答：c・d・e。</strong><br>×a：オピオイドの主な鎮痛作用は「<strong>中枢</strong>（脊髄後角・脳幹・視床）」のオピオイド受容体に作用→「末梢知覚神経」が主ではない。×b：レミフェンタニルは血漿中の<strong>非特異的エステラーゼ</strong>で代謝→腎機能障害の影響を受けない→half timeは延長しない。"},
+  {  src:"2021前期",  sec:"麻酔薬（森先生）",  type:"multi",  req:3,  q:"局所麻酔薬について正しいものを3つ選べ。",  ch:["神経軸索において活動電位の伝播を遮断することで鎮痛をもたらす。", "芳香環と第3級アミンが中間鎖でつながれた化学構造を持つ。", "細胞膜の外側からNa⁺チャネル開口部に結合してチャネルを塞ぐ。", "生理的pHの水溶液中ではイオン型として存在する。", "局所麻酔薬中毒では中枢神経・心血管系に症状が現れる。"],  ans:[0, 1, 4],  ex:"<strong>正答：a・b・e。2021前期問題。</strong><br>×c：局所麻酔薬は「<strong>細胞内側</strong>」からNa⁺チャネルを遮断する。非イオン型（塩基型）が細胞膜を通過→細胞内でイオン型になりチャネル内側に結合。×d：生理的pH（7.4）では「非イオン型と陽イオン型の<strong>双方が存在</strong>する」→「イオン型として存在」は不正確。"},
+];
+
+
+// ====== STATE ======
+let displayOrder = ALL_QUESTIONS.map((_,i)=>i);
+let current = 0;
+let completed = {};
+let scores = {};
+let answered = {};
+let selected = {}; // {qIdx: Set}
+let retryMode = false;
+let wrongIndices = [];
+
+function Q(pos){ return ALL_QUESTIONS[displayOrder[pos]]; }
+function QIdx(pos){ return displayOrder[pos]; }
+function total(){ return displayOrder.length; }
+
+// ====== INIT ======
+function init(){
+  displayOrder = ALL_QUESTIONS.map((_,i)=>i);
+  current=0; completed={}; scores={}; answered={}; selected={};
+  retryMode=false; wrongIndices=[];
+  document.getElementById('total-q').textContent=total();
+  document.getElementById('score-chip').textContent='0 / '+total();
+  document.getElementById('prog-text').textContent='0 / '+total()+' 問完了';
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('result-screen').innerHTML='';
+  document.getElementById('drill-area').style.display='block';
+  render();
+}
+
+// ====== RENDER ======
+function render(){
+  const area=document.getElementById('drill-area');
+  area.innerHTML='';
+  
+  if(retryMode){
+    const banner=document.createElement('div');
+    banner.className='retry-banner';
+    banner.textContent='🔄 間違えた問題の解き直しモード（'+total()+'問）';
+    area.appendChild(banner);
+  }
+  
+  const q=Q(current);
+  const idx=QIdx(current);
+  
+  // Section label
+  const sl=document.createElement('div');
+  sl.className='section-label';
+  sl.textContent=q.sec;
+  area.appendChild(sl);
+  
+  const card=document.createElement('div');
+  card.className='card';
+  
+  // Head
+  const head=document.createElement('div');
+  head.className='card-head';
+  const tagClass=q.type==='essay'?'tag-essay':'tag-multi';
+  const tagText=q.type==='essay'?'記述問題（AI採点）':
+    (q.req===1?'選択問題':'選択問題 — '+q.req+'つ選ぶ');
+  head.innerHTML=`<div><span class="source-badge">${q.src}</span></div>
+<span class="card-tag ${tagClass}">${tagText}</span>
+<div class="card-q">${q.q}</div>`;
+  card.appendChild(head);
+  
+  const body=document.createElement('div');
+  body.className='card-body';
+  
+  if(q.type==='multi'){
+    body.innerHTML=renderMulti(q,idx);
+  } else if(q.type==='essay'){
+    body.innerHTML=renderEssay(q,idx);
+  }
+  card.appendChild(body);
+  area.appendChild(card);
+  
+  // Nav
+  const nav=document.createElement('div');
+  nav.className='nav';
+  nav.innerHTML=`<button class="btn-nav" onclick="go(-1)" ${current===0?'disabled':''}>← 前</button>
+<span class="q-counter">${current+1} / ${total()}</span>
+<button class="btn-nav" onclick="go(1)" ${current===total()-1?'disabled':''}>次 →</button>`;
+  area.appendChild(nav);
+  
+  updateProgress();
+}
+
+function renderMulti(q,idx){
+  const req=q.req;
+  const multi=(req>1);
+  let infoHtml='';
+  if(multi) infoHtml=`<div class="multi-info">✏️ 正しいものを <strong>${req}つ</strong> 選んでから「答え合わせ」を押してください</div>`;
+  let html=infoHtml+'<div class="choice-list">';
+  q.ch.forEach((c,i)=>{
+    const sel=selected[idx]&&selected[idx].has(i)?'selected':'';
+    const dis=answered[idx]?'disabled':'';
+    html+=`<button class="choice-btn ${sel} ${dis}" id="cb-${idx}-${i}" onclick="toggleChoice(${idx},${i})">${i+1}. ${c}</button>`;
+  });
+  html+='</div>';
+  if(multi){
+    const dis=answered[idx]?'disabled':'';
+    html+=`<button class="btn-check" id="submit-${idx}" onclick="checkMulti(${idx})" ${dis}>答え合わせ</button>`;
+  }
+  html+=`<div class="feedback" id="fb-${idx}"></div>`;
+  html+=`<div class="explanation" id="ex-${idx}">${q.ex}</div>`;
+  if(answered[idx]) restoreMulti(q,idx);
+  return html;
+}
+
+function renderEssay(q,idx){
+  const hintHtml=q.hints.map(k=>`<span class="hint-chip">${k}</span>`).join('');
+  const dis=answered[idx]?'disabled':'';
+  return `<div style="font-size:.8rem;color:var(--ink2);margin-bottom:6px">キーワード（参考）：</div>
+<div class="essay-hints">${hintHtml}</div>
+<textarea class="essay-textarea" id="essay-${idx}" placeholder="ここに解答を記述してください…" style="margin-top:10px"></textarea>
+<div style="margin-top:10px">
+  <button class="btn-check btn-ai" onclick="checkEssay(${idx})" id="btn-essay-${idx}" ${dis}>🤖 AIに採点してもらう</button>
+</div>
+<div class="ai-score-box" id="ai-box-${idx}"></div>
+<div class="model-answer" id="model-${idx}" style="display:none">
+  <strong>模範解答：</strong><pre style="margin-top:6px;white-space:pre-wrap;font-size:.82rem;color:var(--ink2)">${q.model}</pre>
+</div>`;
+}
+
+// ====== INTERACTION ======
+function toggleChoice(qIdx,cIdx){
+  if(answered[qIdx]) return;
+  const q=ALL_QUESTIONS[qIdx];
+  if(!selected[qIdx]) selected[qIdx]=new Set();
+  const set=selected[qIdx];
+  const btn=document.getElementById(`cb-${qIdx}-${cIdx}`);
+  
+  if(q.req===1){
+    // single: immediate check
+    checkSingle(qIdx,cIdx);
+    return;
+  }
+  
+  if(set.has(cIdx)){
+    set.delete(cIdx);
+    btn.classList.remove('selected');
+  } else {
+    set.add(cIdx);
+    btn.classList.add('selected');
+  }
+}
+
+function checkSingle(qIdx,cIdx){
+  if(answered[qIdx]) return;
+  answered[qIdx]=true; completed[qIdx]=true;
+  const q=ALL_QUESTIONS[qIdx];
+  const isOk=q.ans.includes(cIdx);
+  scores[qIdx]=isOk?1:0;
+  q.ch.forEach((_,i)=>{
+    const b=document.getElementById(`cb-${qIdx}-${i}`);
+    if(!b) return;
+    b.classList.add('disabled');
+    if(i===cIdx) b.classList.add(isOk?'correct':'wrong');
+    if(q.ans.includes(i)&&i!==cIdx) b.classList.add('correct');
+  });
+  const fb=document.getElementById(`fb-${qIdx}`);
+  if(fb){
+    fb.className='feedback show '+(isOk?'ok':'ng');
+    const cNames=q.ans.map(i=>q.ch[i]).join('・');
+    fb.innerHTML=isOk?'<div class="feedback-title">✓ 正解です！</div>'
+      :`<div class="feedback-title">✗ 不正解。正解は「${cNames}」です。</div>`;
+  }
+  const ex=document.getElementById(`ex-${qIdx}`);
+  if(ex) ex.className='explanation show';
+  updateProgress();
+}
+
+function checkMulti(qIdx){
+  if(answered[qIdx]) return;
+  answered[qIdx]=true; completed[qIdx]=true;
+  const q=ALL_QUESTIONS[qIdx];
+  const sel=selected[qIdx]||new Set();
+  const correctSet=new Set(q.ans);
+  
+  const btn=document.getElementById(`submit-${qIdx}`);
+  if(btn) btn.disabled=true;
+  
+  let allOk=true;
+  q.ch.forEach((_,i)=>{
+    const b=document.getElementById(`cb-${qIdx}-${i}`);
+    if(!b) return;
+    b.classList.add('disabled');
+    const isCorrect=correctSet.has(i);
+    const isSelected=sel.has(i);
+    b.classList.remove('selected');
+    if(isCorrect&&isSelected){
+      b.classList.add('correct');
+    } else if(isCorrect&&!isSelected){
+      b.classList.add('missed'); // missed correct
+      allOk=false;
+    } else if(!isCorrect&&isSelected){
+      b.classList.add('wrong');
+      allOk=false;
+    }
+  });
+  
+  scores[qIdx]=allOk?1:0;
+  const fb=document.getElementById(`fb-${qIdx}`);
+  if(fb){
+    fb.className='feedback show '+(allOk?'ok':'ng');
+    const cNames=q.ans.map(i=>(i+1)+'番').join('・');
+    fb.innerHTML=allOk?'<div class="feedback-title">✓ 正解です！（完答）</div>'
+      :`<div class="feedback-title">✗ 不正解。正解は ${cNames} です。</div><div style="font-size:.78rem;margin-top:4px">🟡黄色：選ぶべきだった選択肢　🔴赤：誤って選んだ選択肢</div>`;
+  }
+  const ex=document.getElementById(`ex-${qIdx}`);
+  if(ex) ex.className='explanation show';
+  updateProgress();
+}
+
+function restoreMulti(q,idx){
+  // called after re-render when already answered
+  // apply correct/wrong classes
+  const sel=selected[idx]||new Set();
+  const correctSet=new Set(q.ans);
+  q.ch.forEach((_,i)=>{
+    const b=document.getElementById(`cb-${idx}-${i}`);
+    if(!b) return;
+    b.classList.add('disabled');
+    const isCorrect=correctSet.has(i);
+    const isSelected=sel.has(i);
+    b.classList.remove('selected');
+    if(isCorrect&&isSelected) b.classList.add('correct');
+    else if(isCorrect&&!isSelected) b.classList.add('missed');
+    else if(!isCorrect&&isSelected) b.classList.add('wrong');
+  });
+  const allOk=scores[idx]===1;
+  const fb=document.getElementById(`fb-${idx}`);
+  if(fb){
+    fb.className='feedback show '+(allOk?'ok':'ng');
+    const cNames=q.ans.map(i=>(i+1)+'番').join('・');
+    fb.innerHTML=allOk?'<div class="feedback-title">✓ 正解です！（完答）</div>'
+      :`<div class="feedback-title">✗ 不正解。正解は ${cNames} です。</div><div style="font-size:.78rem;margin-top:4px">🟡黄色：選ぶべきだった選択肢　🔴赤：誤って選んだ選択肢</div>`;
+  }
+  const ex=document.getElementById(`ex-${idx}`);
+  if(ex) ex.className='explanation show';
+}
+
+async function checkEssay(idx){
+  const q=ALL_QUESTIONS[idx];
+  const text=document.getElementById(`essay-${idx}`).value.trim();
+  if(!text){ alert('解答を入力してください'); return; }
+  const btn=document.getElementById(`btn-essay-${idx}`);
+  btn.disabled=true;
+  const box=document.getElementById(`ai-box-${idx}`);
+  box.className='ai-score-box show';
+  box.innerHTML='<div class="ai-loading"><div class="spinner"></div> AIが採点中…しばらくお待ちください</div>';
+  const prompt=q.rubric+'\n\n【学生の解答】\n'+text+'\n\n日本語で採点してください。';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'採点結果を取得できませんでした。';
+    box.innerHTML=`<div style="font-weight:700;color:var(--blue);margin-bottom:6px">📝 AI採点結果</div><div style="white-space:pre-wrap;font-size:.85rem;line-height:1.8">${reply}</div>`;
+    document.getElementById(`model-${idx}`).style.display='block';
+    answered[idx]=true; completed[idx]=true; scores[idx]=1;
+    updateProgress();
+  } catch(e){
+    box.innerHTML=`<div style="color:var(--red)">⚠ AIへの接続でエラーが発生しました。<br><small>${e.message}</small></div>`;
+    document.getElementById(`model-${idx}`).style.display='block';
+  }
+}
+
+function go(dir){
+  const next=current+dir;
+  if(next<0||next>=total()) return;
+  current=next;
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(){
+  const done=Object.keys(completed).filter(k=>displayOrder.includes(parseInt(k))&&completed[k]).length;
+  const total_=total();
+  document.getElementById('prog-fill').style.width=`${(done/total_)*100}%`;
+  document.getElementById('prog-text').textContent=`${done} / ${total_} 問完了`;
+  const correct=Object.keys(scores).filter(k=>displayOrder.includes(parseInt(k))&&scores[k]>0).length;
+  document.getElementById('score-chip').textContent=`${correct} / ${total_}`;
+  if(done===total_) setTimeout(showResult,500);
+}
+
+function showResult(){
+  document.getElementById('drill-area').style.display='none';
+  const rs=document.getElementById('result-screen');
+  rs.style.display='block';
+  
+  const correct=displayOrder.filter(i=>scores[i]>0).length;
+  const total_=total();
+  const pct=correct/total_;
+  let msg,sub;
+  if(pct>=0.9){msg='完璧です！';sub='全問マスターしました。'}
+  else if(pct>=0.7){msg='よくできました';sub='苦手箇所をもう一度確認しましょう。'}
+  else if(pct>=0.5){msg='もう少しです';sub='解説をよく読んで、もう一度挑戦してみましょう。'}
+  else{msg='要復習';sub='解説をしっかり読んで、概念から整理しなおしましょう。'}
+  
+  wrongIndices=displayOrder.filter(i=>completed[i]&&scores[i]===0);
+  
+  let wrongHtml='';
+  if(wrongIndices.length>0){
+    wrongHtml=`<div class="wrong-section">
+<h3>✗ 間違えた問題（${wrongIndices.length}問）</h3>`;
+    wrongIndices.forEach((qidx,pos)=>{
+      const q=ALL_QUESTIONS[qidx];
+      const qText=q.q.replace(/<[^>]*>/g,'');
+      const preview=qText.length>60?qText.substring(0,60)+'…':qText;
+      wrongHtml+=`<div class="wrong-item">
+<span class="wrong-num">${pos+1}</span>
+<span class="wrong-src">${q.src}</span>
+<span>${preview}</span>
+</div>`;
+    });
+    wrongHtml+='</div>';
+  }
+  
+  const retryBtn=wrongIndices.length>0
+    ?`<button class="btn-retry" onclick="startRetry()">🔄 間違えた${wrongIndices.length}問を解き直す</button>`:'';
+  
+  rs.innerHTML=`<div class="result-header">
+<div class="result-circle"><div class="result-num">${correct}</div><div class="result-denom">/${total_}</div></div>
+<div class="result-msg">${msg}</div>
+<div class="result-sub">${sub}</div>
+<div class="result-btns">
+  <button class="btn-restart" onclick="init()">最初からやり直す</button>
+  ${retryBtn}
+</div>
+</div>
+${wrongHtml}`;
+}
+
+function startRetry(){
+  if(wrongIndices.length===0) return;
+  retryMode=true;
+  displayOrder=[...wrongIndices];
+  current=0;
+  // Reset only retry question states
+  displayOrder.forEach(i=>{
+    delete completed[i];
+    delete scores[i];
+    delete answered[i];
+    delete selected[i];
+  });
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('result-screen').innerHTML='';
+  document.getElementById('drill-area').style.display='block';
+  document.getElementById('total-q').textContent=total();
+  document.getElementById('score-chip').textContent='0 / '+total();
+  document.getElementById('prog-text').textContent='0 / '+total()+' 問完了';
+  document.getElementById('prog-fill').style.width='0%';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// INIT
+init();
+</script>
+</body>
+</html>

@@ -104,7 +104,7 @@ main{max-width:800px;margin:0 auto;padding:24px 16px 100px}
   <div class="header-row">
     <div>
       <div class="header-title">生体と薬物 — 過去問ドリル</div>
-      <div class="header-sub" id="header-sub">前期2024→2023→2022→後期2021→前期2021｜全<span id="total-q">-</span>問</div>
+      <div class="header-sub" id="header-sub">Notebook1→糖尿病内分泌骨代謝→Notebook3→追加（麻酔・治験・有害反応）｜全<span id="total-q">-</span>問</div>
     </div>
     <div class="score-chip" id="score-chip">0 / -</div>
   </div>
@@ -118,6 +118,7 @@ main{max-width:800px;margin:0 auto;padding:24px 16px 100px}
   <div id="result-screen"></div>
 </main>
 <script>
+const NOTEBOOK_ORDER = [43, 44, 39, 40, 41, 42, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 16, 17, 18, 55, 56, 57, 6, 58, 2, 3, 4, 5, 7, 11, 8, 13, 14, 15];
 const ALL_QUESTIONS = [
   {  src:"2024前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:1,  q:"てんかん全般発作の第一選択薬はどれか、1つ選べ。",  ch:["ゾニサミド", "フェノバルビタール", "フェニトイン", "エトスクシミド", "バルプロ酸ナトリウム"],  ans:[4],  ex:"<strong>全般発作（強直間代発作）の第一選択薬はバルプロ酸ナトリウム</strong>（Na⁺チャネル遮断・T型Ca²⁺チャネル遮断・GABA代謝酵素阻害の多機序）。欠神発作の第一選択はエトスクシミド（T型Ca²⁺チャネル遮断）。フェノバルビタールは欠神発作には禁忌。フェニトインは強直間代発作に有効だが第一選択ではない。"},
   {  src:"2024前期",  sec:"抗てんかん薬・抗AD薬",  type:"multi",  req:2,  q:"抗てんかん薬と作用点の組み合わせで正しいのはどれか、2つ選べ（完答）。",  ch:["ペランパネル ー 電位依存性Kチャネル", "レベチラセタム ー シナプス小胞タンパク質SV2A", "エトスクシミド ー 電位依存性T型（低閾値）Ca²⁺チャネル", "フェノバルビタール ー GABAA受容体", "ジアゼパム ー 電位依存性（高閾値）Ca²⁺チャネル"],  ans:[1, 2],  ex:"<strong>レベチラセタム→SV2A（シナプス小胞タンパク質）に結合→神経伝達物質放出を抑制。エトスクシミド→T型Ca²⁺チャネル遮断→欠神発作に有効。</strong><br>×ペランパネル：AMPAグルタミン酸受容体拮抗薬（Kチャネルではない）。×フェノバルビタール：GABAA受容体（Cl-チャネル開口時間延長）が正しい作用点だがこの選択肢では記載が誤り？→実際にはGABAA受容体は正しい。×ジアゼパム：GABAA受容体（Cl-チャネル開口頻度増加）→高閾値Caチャネルではない。"},
@@ -197,7 +198,7 @@ function total(){ return displayOrder.length; }
 
 // ====== INIT ======
 function init(){
-  displayOrder = ALL_QUESTIONS.map((_,i)=>i);
+  displayOrder = [...NOTEBOOK_ORDER];
   current=0; completed={}; scores={}; answered={}; selected={};
   retryMode=false; wrongIndices=[];
   document.getElementById('total-q').textContent=total();
